@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VyapaarMithra demo</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:34rem;margin:0 auto;padding:1.5rem;background:#f3f7f4;color:#14261c}
+  h1{color:#0f5c3a;margin-bottom:.25rem}
+  input,select,button{font:inherit;padding:.7rem;border-radius:8px;border:1px solid #9bb5a6;box-sizing:border-box}
+  input{width:100%;margin:.75rem 0}
+  button{background:#0f5c3a;color:#fff;cursor:pointer}
+  li{padding:.4rem 0;border-bottom:1px solid #cddbd2}
+</style>
+</head>
+<body>
+<h1>VyapaarMithra</h1>
+<p>This is the demo of our project. Early prototype: speak or type a shop entry, check it, then save.</p>
+<select id="lang" aria-label="Speech language">
+  <option value="en-IN">English</option>
+  <option value="te-IN">తెలుగు</option>
+  <option value="hi-IN">हिन्दी</option>
+</select>
+<button id="mic">Speak</button>
+<input id="entry" aria-label="Entry" placeholder="Example: Sold 2 oil packets for 300 rupees">
+<button id="save">Save entry</button>
+<p id="status" role="status"></p>
+<ul id="list"></ul>
+<script>
+  const $ = id => document.getElementById(id);
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  $('mic').onclick = () => {
+    if (!Speech) { $('status').textContent = 'Voice input is not supported here. Try Chrome, or type the entry.'; return; }
+    const rec = new Speech();
+    rec.lang = $('lang').value;
+    rec.onresult = e => { $('entry').value = e.results[0][0].transcript; $('status').textContent = 'Check the text, then save.'; };
+    rec.onerror = () => { $('status').textContent = 'Could not hear you. Allow the microphone and try again.'; };
+    $('status').textContent = 'Listening…';
+    rec.start();
+  };
+
+  $('save').onclick = () => {
+    const text = $('entry').value.trim();
+    if (!text) return;
+    const li = document.createElement('li');
+    li.textContent = text;
+    $('list').prepend(li);
+    $('entry').value = '';
+    $('status').textContent = 'Saved on this page. Entries clear when you refresh.';
+  };
+</script>
+</body>
+</html>
